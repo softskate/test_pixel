@@ -1,0 +1,7 @@
+*
+!pyproject.toml
+!uv.lock
+!app/
+!migrations/
+!tests/
+**/__pycache__/

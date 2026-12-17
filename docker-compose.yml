@@ -1,0 +1,39 @@
+x-backend: &backend
+  environment:
+    DATABASE_URL: postgresql://wallet:wallet_local@db:5432/wallet
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: wallet
+      POSTGRES_USER: wallet
+      POSTGRES_PASSWORD: wallet_local
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "wallet", "-d", "wallet"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    <<: *backend
+    build:
+      context: .
+      target: api
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  tests:
+    <<: *backend
+    profiles: ["test"]
+    build:
+      context: .
+      target: tests
+
+volumes:
+  pgdata:
